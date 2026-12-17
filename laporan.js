@@ -89,7 +89,7 @@ const tbl = (h, r) => `<table border="1" cellspacing="0"><thead><tr>${h.map((x) 
 const sec = (id, title, extra = "") => `<div class="table-card pad rp-sec" id="s-${id}"><div class="rp-top"><h3>${title}</h3><div class="rp-btns"><div class="vt"><button data-v="${id}:chart" class="on">Chart View</button><button data-v="${id}:tabel">Tabel View</button></div><button class="rp-x xl" data-x="${id}">Unduh Excel (Tabel)</button><button class="rp-x pd" data-p="${id}">Unduh PDF (Visualisasi)</button></div></div>${extra}<div class="rp-chart"><canvas id="c-${id}"></canvas></div><div class="rp-lg" id="lg-${id}"></div><div class="rp-tab" id="t-${id}" hidden></div></div>`;
 
 F("page-laporan").innerHTML = `<div id="reportBars" hidden></div>
-<div class="table-card pad rp-head"><h1>Laporan &amp; Analitik</h1><label>Periode Bulan: <select id="rpMon"><option value="">Semua Bulan</option>${BLN.map((b, i) => `<option value="${i}">${b}</option>`).join("")}</select></label><button class="btn btn-primary" id="rpRef">↻ Refresh</button></div>
+<div class="table-card pad rp-head"><h1>Laporan &amp; Analitik</h1><label>Periode Bulan: <select id="rpMon"><option value="">Semua</option>${BLN.map((b, i) => `<option value="${i}">${b}</option>`).join("")}</select></label><button class="btn btn-primary" id="rpRef">↻ Refresh</button></div>
 ${sec("kb", "Kelengkapan Berkas Rekam Medis")}${sec("kj", "Total Kunjungan Pasien")}
 ${sec("dx", "10 Diagnosis Terbesar", `<div class="rp-tabs">${["Semua", "Rawat Inap", "Rawat Jalan"].map((t) => `<button data-dx="${t}" class="${t === L.dx ? "on" : ""}">${t === "Semua" ? "Semua" : t}</button>`).join("")}</div>`)}
 ${sec("ind", "Indikator Pelayanan Rumah Sakit", `<div class="rp-ind"><label>Jumlah Tempat Tidur (TT): <input id="tt" type="number" min="1" value="108"></label><label>Periode Hari: <input id="hari" type="number" min="1" value="30"></label><span id="ind-sum"></span></div><div id="ind-cards" class="rp-cards"></div>`)}`;
@@ -138,11 +138,11 @@ function renderLaporan() {
     ["BOR", "Bed Occupancy Rate (BOR)", dv(hp * 100, bed), "%", "Standar: 60% – 85%", `${hp} HP / (${L.tt} TT × ${L.hari} hari)`, "#0284c7", "#e0f2fe"],
     ["AvLOS", "Average Length of Stay (AvLOS)", dv(hp, n), " Hari", "Standar: 6 – 9 Hari", `${hp} hari / ${n} pasien`, "#10b981", "#dcfce7"],
     ["TOI", "Turn Over Interval (TOI)", dv(bed - hp, n), " Hari", "Standar: 1 – 3 Hari", `(${bed} - ${hp}) / ${n} pasien`, "#d97706", "#fef3c7"],
-    ["BTO", "Bed Turn Over (BTO)", dv(n, L.tt), " Kali", "Standar: 40 – 50 Kali", `${n} pasien / ${L.tt} TT`, "#7c3aed", "#ede9fe"],
-    ["GDR", "Gross Death Rate (GDR)", dv(dead.length * 1000, n), "%", "Standar: ≤ 45%", `${dead.length} kasus / ${n} pasien`, "#e11d48", "#ffe4e6"],
-    ["NDR", "Net Death Rate (NDR)", dv(nd.length * 1000, n), "%", "Standar: ≤ 25%", `${nd.length} kasus / ${n} pasien`, "#ea580c", "#ffedd5"],
+    ["BTO", "Bed Turn Over (BTO)", dv(n, L.tt), " Kali", "Standar: 40 – 50 Kali/Tahun", `${n} pasien / ${L.tt} TT`, "#7c3aed", "#ede9fe"],
+    ["GDR", "Gross Death Rate (GDR)", dv(dead.length * 1000, n), "‰", "Standar: ≤ 45‰", `${dead.length} kasus / ${n} pasien`, "#e11d48", "#ffe4e6"],
+    ["NDR", "Net Death Rate (NDR)", dv(nd.length * 1000, n), "‰", "Standar: < 25‰", `${nd.length} kasus / ${n} pasien`, "#ea580c", "#ffedd5"],
     ["MDR", "Maternal Death Rate", dv(mati_ibu.length * 100, keluarOb.length), "%", "Standar: < 1%", `${mati_ibu.length} maternal death / ${keluarOb.length} pasien keluar obstetri`, "#db2777", "#fce7f3"],
-    ["FDR", "Fetal Death Rate", dv(lahirmati.length * 1000, lahir.length), "%", "Standar: < 15% (per 1000 kelahiran)", `${lahirmati.length} lahir mati / ${lahir.length} kelahiran`, "#4f46e5", "#e0e7ff"],
+    ["FDR", "Fetal Death Rate", dv(lahirmati.length * 1000, lahir.length), "‰", "Standar: < 15‰", `${lahirmati.length} lahir mati / ${lahir.length} kelahiran`, "#4f46e5", "#e0e7ff"],
   ];
   F("ind-cards").innerHTML = IND.map((x) => `<div class="rp-card" style="border-color:${x[6]};background:${x[7]}"><h4>${x[1]}</h4><strong style="color:${x[6]}">${x[2]}${x[3]}</strong><small>${x[4]}</small><small>${x[5]}</small></div>`).join("");
   F("ind-sum").innerHTML = `Pasien RI &amp; IGD: <b>${n}</b> pasien · Total Hari Perawatan: <b>${hp}</b> hari`;
@@ -157,7 +157,7 @@ function xls(id) {
 }
 function pdf(id) {
   const d = DATA[id], w = window.open("", "_blank");
-  w.document.write(`<title>${d.title}</title><style>body{font-family:sans-serif;padding:24px}table{border-collapse:collapse;width:100%;margin-top:16px}td,th{border:1px solid #999;padding:6px;text-align:left}img{max-width:100%}</style><h2>${d.title}</h2><p>${RS.nama} · Periode: ${L.mon === "" ? "Semua Bulan" : BLN[L.mon]}</p><img src="${F("c-" + id).toDataURL("image/png")}">${tbl(d.head, d.rows)}`);
+  w.document.write(`<title>${d.title}</title><style>body{font-family:sans-serif;padding:24px}table{border-collapse:collapse;width:100%;margin-top:16px}td,th{border:1px solid #999;padding:6px;text-align:left}img{max-width:100%}</style><h2>${d.title}</h2><p>${RS.nama} · Periode: ${L.mon === "" ? "Semua" : BLN[L.mon]}</p><img src="${F("c-" + id).toDataURL("image/png")}">${tbl(d.head, d.rows)}`);
   w.document.close(); setTimeout(() => w.print(), 400);
 }
 F("page-laporan").addEventListener("click", (e) => {
